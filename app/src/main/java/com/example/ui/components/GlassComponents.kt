@@ -54,6 +54,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,6 +62,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -82,8 +84,48 @@ import com.example.data.model.AudioTrack
 import com.example.data.model.SonvaThemeMode
 import com.example.ui.i18n.LocalSonvaStrings
 import com.example.ui.theme.LocalSonvaGlass
+import com.example.ui.theme.SonvaGlassTokens
 import java.io.File
 import java.util.Locale
+
+val SonvaActionPillCornerRadius = 14.dp
+val SonvaActionPillShape = RoundedCornerShape(SonvaActionPillCornerRadius)
+
+@Immutable
+data class SonvaBevelGlassStyle(
+  val baseFill: Color,
+  val bevelBrush: Brush,
+  val borderBrush: Brush,
+)
+
+@Composable
+fun rememberSonvaBevelGlassStyle(
+  glass: SonvaGlassTokens = LocalSonvaGlass.current,
+): SonvaBevelGlassStyle {
+  return remember(glass.isLight) {
+    SonvaBevelGlassStyle(
+      baseFill = if (glass.isLight) {
+        Color(0xFFD9DDE5).copy(alpha = 0.44f)
+      } else {
+        Color(0xFF282A30).copy(alpha = 0.40f)
+      },
+      bevelBrush = Brush.verticalGradient(
+        colorStops = arrayOf(
+          0.00f to Color.White.copy(alpha = if (glass.isLight) 0.40f else 0.18f),
+          0.34f to Color.Transparent,
+          0.72f to Color.Black.copy(alpha = if (glass.isLight) 0.04f else 0.14f),
+          1.00f to Color.Black.copy(alpha = if (glass.isLight) 0.10f else 0.28f),
+        ),
+      ),
+      borderBrush = Brush.verticalGradient(
+        listOf(
+          Color.White.copy(alpha = if (glass.isLight) 0.72f else 0.34f),
+          Color.Black.copy(alpha = if (glass.isLight) 0.16f else 0.32f),
+        ),
+      ),
+    )
+  }
+}
 
 @Composable
 fun GlassCard(

@@ -13,11 +13,16 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.dp
 import com.example.data.model.AppLanguage
 import com.example.data.model.AudioTrack
 import com.example.data.model.LibraryPreparationState
+import com.example.data.model.PlaybackSnapshot
 import com.example.data.model.SonvaThemeMode
 import com.example.data.model.TrackSortOrder
+import com.example.ui.components.SonvaActionPillCornerRadius
+import com.example.ui.components.SonvaBevelGlassStyle
+import com.example.ui.components.rememberSonvaBevelGlassStyle
 import com.example.ui.screens.MusicLibraryScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.WelcomeScreen
@@ -349,5 +354,114 @@ class SonvaUiRobolectricTest {
     composeRule.onNodeWithTag("lyrics_tab_details").performClick()
     composeRule.waitForIdle()
     composeRule.onNodeWithText("Presence").performScrollTo().assertIsDisplayed()
+  }
+
+  @Test
+  fun `home top bar and mini player reuse translucent bevel glass style, 14dp corners, and preserve interactions`() {
+    val sampleTrack = AudioTrack(
+      id = "t1",
+      uri = "u1",
+      title = "Desert Dawn",
+      artist = "Layla",
+      album = "Horizons",
+      durationMs = 180_000L,
+    )
+    var colorfulStyle: SonvaBevelGlassStyle? = null
+    var darkStyle: SonvaBevelGlassStyle? = null
+    var lightStyle: SonvaBevelGlassStyle? = null
+    var playPauseCount = 0
+    var nextCount = 0
+    var prevCount = 0
+    var openPlayerCount = 0
+
+    composeRule.setContent {
+      SonvaTheme(themeMode = SonvaThemeMode.DARK, language = AppLanguage.EN) {
+        darkStyle = rememberSonvaBevelGlassStyle()
+      }
+      SonvaTheme(themeMode = SonvaThemeMode.LIGHT, language = AppLanguage.EN) {
+        lightStyle = rememberSonvaBevelGlassStyle()
+      }
+      SonvaTheme(themeMode = SonvaThemeMode.COLORFUL, language = AppLanguage.EN) {
+        colorfulStyle = rememberSonvaBevelGlassStyle()
+        com.example.ui.screens.HomeScreen(
+          userName = "Mahmoud",
+          allTracks = listOf(sampleTrack),
+          filteredTracks = listOf(sampleTrack),
+          artists = listOf("Layla" to listOf(sampleTrack)),
+          customPlaylists = emptyList(),
+          favoriteIds = emptySet(),
+          favoriteTracks = emptyList(),
+          mostPlayedTracks = emptyList(),
+          recentlyPlayedTracks = emptyList(),
+          videos = emptyList(),
+          audioQuery = "",
+          videoQuery = "",
+          sortOrder = TrackSortOrder.DEFAULT,
+          hasMediaPermission = true,
+          playbackState = PlaybackSnapshot(
+            playing = true,
+            positionMs = 45_000L,
+            durationMs = 180_000L,
+            currentTrack = sampleTrack,
+          ),
+          onGrantPermission = {},
+          onAudioQueryChange = {},
+          onVideoQueryChange = {},
+          onSortOrderChange = {},
+          onMoveTrack = { _, _ -> },
+          onPlayQueue = { _, _ -> },
+          onShuffleAll = {},
+          onToggleFavorite = {},
+          onCreatePlaylist = {},
+          onRenamePlaylist = { _, _ -> },
+          onDeletePlaylist = {},
+          onAddTrackToPlaylist = { _, _ -> },
+          onOpenArtist = {},
+          onOpenPlaylist = { _, _ -> },
+          onOpenVideo = {},
+          onOpenFullPlayer = { openPlayerCount++ },
+          onOpenLyrics = {},
+          onOpenEqualizer = {},
+          onOpenCutter = {},
+          onOpenSettings = {},
+          onMiniPlayPause = { playPauseCount++ },
+          onMiniNext = { nextCount++ },
+          onMiniPrevious = { prevCount++ },
+        )
+      }
+    }
+
+    composeRule.waitForIdle()
+    assertEquals(14.dp, SonvaActionPillCornerRadius)
+
+    val cStyle = colorfulStyle!!
+    val dStyle = darkStyle!!
+    val lStyle = lightStyle!!
+    assertEquals(cStyle.baseFill, dStyle.baseFill)
+    assertTrue("Expected translucent dark/colorful glass fill", cStyle.baseFill.alpha in 0.30f..0.55f)
+    assertTrue("Expected translucent light glass fill", lStyle.baseFill.alpha in 0.30f..0.55f)
+    assertEquals(0x28, (cStyle.baseFill.value shr 48 and 0xFFUL).toInt())
+    assertEquals(0xD9, (lStyle.baseFill.value shr 48 and 0xFFUL).toInt())
+
+    composeRule.onNodeWithTag("tab_videos").assertIsDisplayed()
+    composeRule.onNodeWithTag("tab_all_tracks").performClick()
+    composeRule.waitForIdle()
+    composeRule.onNodeWithTag("track_card_t1").assertIsDisplayed()
+    composeRule.onNodeWithTag("tab_artists").performClick()
+    composeRule.waitForIdle()
+    composeRule.onNodeWithTag("tab_playlists").performClick()
+    composeRule.waitForIdle()
+
+    composeRule.onNodeWithTag("mini_player_bar").assertIsDisplayed()
+    composeRule.onNodeWithTag("mini_play_pause_button").performClick()
+    composeRule.onNodeWithTag("mini_next_button").performClick()
+    composeRule.onNodeWithTag("mini_prev_button").performClick()
+    composeRule.onNodeWithTag("mini_player_bar").performClick()
+    composeRule.waitForIdle()
+
+    assertEquals(1, playPauseCount)
+    assertEquals(1, nextCount)
+    assertEquals(1, prevCount)
+    assertEquals(1, openPlayerCount)
   }
 }

@@ -65,28 +65,14 @@ fun MiniPlayer(
   } else 0f
 
   val shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp, bottomStart = 10.dp, bottomEnd = 10.dp)
-  val baseFill = if (glass.isLight) Color(0xFFD9DDE5).copy(alpha = 0.90f) else Color(0xFF282A30).copy(alpha = 0.90f)
-  val bevelBrush = Brush.verticalGradient(
-    colorStops = arrayOf(
-      0.00f to Color.White.copy(alpha = if (glass.isLight) 0.52f else 0.22f),
-      0.34f to Color.Transparent,
-      0.72f to Color.Black.copy(alpha = if (glass.isLight) 0.06f else 0.24f),
-      1.00f to Color.Black.copy(alpha = if (glass.isLight) 0.16f else 0.46f),
-    ),
-  )
-  val bevelBorderBrush = Brush.verticalGradient(
-    listOf(
-      Color.White.copy(alpha = if (glass.isLight) 0.72f else 0.30f),
-      Color.Black.copy(alpha = if (glass.isLight) 0.20f else 0.45f),
-    ),
-  )
+  val glassStyle = rememberSonvaBevelGlassStyle(glass)
 
   CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
     Surface(
       shape = shape,
-      color = baseFill,
-      border = BorderStroke(1.dp, bevelBorderBrush),
-      shadowElevation = 8.dp,
+      color = glassStyle.baseFill,
+      border = BorderStroke(1.dp, glassStyle.borderBrush),
+      shadowElevation = 0.dp,
       tonalElevation = 0.dp,
       modifier = modifier
         .fillMaxWidth()
@@ -102,7 +88,7 @@ fun MiniPlayer(
     Column(
       modifier = Modifier
         .fillMaxWidth()
-        .background(bevelBrush),
+        .background(glassStyle.bevelBrush),
     ) {
       Row(
         modifier = Modifier

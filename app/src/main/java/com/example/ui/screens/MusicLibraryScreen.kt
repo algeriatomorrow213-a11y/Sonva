@@ -104,6 +104,7 @@ import com.example.ui.components.AlbumArtImage
 import com.example.ui.components.GlassCard
 import com.example.ui.components.PlaylistNameDialog
 import com.example.ui.components.SongActionsBottomSheet
+import com.example.ui.components.SonvaActionPillShape
 import com.example.ui.components.formatDurationMs
 import com.example.ui.components.shareAudioTrack
 import com.example.ui.i18n.LocalSonvaStrings
@@ -370,7 +371,7 @@ fun MusicLibraryScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
           ) {
             GlassCard(
-              shape = RoundedCornerShape(14.dp),
+              shape = SonvaActionPillShape,
               fillColor = actionPillFill,
               borderColor = glass.cardBorder,
               onClick = {

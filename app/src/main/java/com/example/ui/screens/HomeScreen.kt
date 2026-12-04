@@ -43,7 +43,9 @@ import com.example.data.model.SonvaThemeMode
 import com.example.data.model.TrackSortOrder
 import com.example.data.model.VideoItem
 import com.example.ui.components.MiniPlayer
+import com.example.ui.components.SonvaActionPillShape
 import com.example.ui.components.SonvaBrandHeader
+import com.example.ui.components.rememberSonvaBevelGlassStyle
 import com.example.ui.i18n.LocalSonvaStrings
 import com.example.ui.theme.LocalSonvaGlass
 import com.example.ui.viewmodel.CustomOrderCommitResult
@@ -128,18 +130,23 @@ fun HomeScreen(
       Triple(3, strings.playlists, "tab_playlists"),
     )
 
+    val topBarGlassStyle = rememberSonvaBevelGlassStyle(glass)
+
     Surface(
-      shape = RoundedCornerShape(50),
-      color = glass.cardFill,
-      border = BorderStroke(1.dp, glass.cardBorder),
+      shape = SonvaActionPillShape,
+      color = topBarGlassStyle.baseFill,
+      border = BorderStroke(1.dp, topBarGlassStyle.borderBrush),
+      shadowElevation = 0.dp,
       tonalElevation = 0.dp,
       modifier = Modifier
         .fillMaxWidth()
-        .padding(horizontal = 14.dp, vertical = 4.dp),
+        .padding(horizontal = 14.dp, vertical = 4.dp)
+        .clip(SonvaActionPillShape),
     ) {
       Row(
         modifier = Modifier
           .fillMaxWidth()
+          .background(topBarGlassStyle.bevelBrush)
           .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -150,7 +157,7 @@ fun HomeScreen(
             modifier = Modifier
               .weight(1f)
               .heightIn(min = 42.dp)
-              .clip(RoundedCornerShape(50))
+              .clip(SonvaActionPillShape)
               .background(if (selected) accent else Color.Transparent)
               .clickable { selectedTopTab = idx }
               .padding(horizontal = 6.dp, vertical = 8.dp)
